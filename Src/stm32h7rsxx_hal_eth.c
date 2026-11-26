@@ -3041,12 +3041,20 @@ static void ETH_DMATxDescListInit(ETH_HandleTypeDef *heth)
     WRITE_REG(dmatxdesc->DESC1, 0x0U);
     WRITE_REG(dmatxdesc->DESC2, 0x0U);
     WRITE_REG(dmatxdesc->DESC3, 0x0U);
+    WRITE_REG(dmatxdesc->BackupAddr0, 0x0U);
+    WRITE_REG(dmatxdesc->BackupAddr1, 0x0U);
 
     WRITE_REG(heth->TxDescList.TxDesc[i], (uint32_t)dmatxdesc);
+
+    /* Clear the entry in the in-use array.  */
+    heth->TxDescList.PacketAddress[i] = NULL;
 
   }
 
   heth->TxDescList.CurTxDesc = 0;
+  heth->TxDescList.CurrentPacketAddress = NULL;
+  heth->TxDescList.BuffersInUse = 0;
+  heth->TxDescList.releaseIndex = 0;
 
   /* Set Transmit Descriptor Ring Length */
   WRITE_REG(heth->Instance->DMACTDRLR, (ETH_TX_DESC_CNT - 1U));
@@ -3088,9 +3096,17 @@ static void ETH_DMARxDescListInit(ETH_HandleTypeDef *heth)
 
   WRITE_REG(heth->RxDescList.RxDescIdx, 0U);
   WRITE_REG(heth->RxDescList.RxDescCnt, 0U);
+  WRITE_REG(heth->RxDescList.RxDataLength, 0U);
   WRITE_REG(heth->RxDescList.RxBuildDescIdx, 0U);
   WRITE_REG(heth->RxDescList.RxBuildDescCnt, 0U);
   WRITE_REG(heth->RxDescList.ItMode, 0U);
+  WRITE_REG(heth->RxDescList.pRxLastRxDesc, 0U);
+  heth->RxDescList.pRxStart = NULL;
+  heth->RxDescList.pRxEnd   = NULL;
+
+  /* Initialize timestamp to an invalid value */
+  heth->RxDescList.TimeStamp.TimeStampHigh = UINT32_MAX;
+  heth->RxDescList.TimeStamp.TimeStampLow  = UINT32_MAX;
 
   /* Set Receive Descriptor Ring Length */
   WRITE_REG(heth->Instance->DMACRDRLR, ((uint32_t)(ETH_RX_DESC_CNT - 1U)));
