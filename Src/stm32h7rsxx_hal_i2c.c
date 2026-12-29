@@ -1939,6 +1939,7 @@ HAL_StatusTypeDef HAL_I2C_Master_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint16_t 
 {
   uint32_t xfermode;
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   if (hi2c->State == HAL_I2C_STATE_READY)
   {
@@ -1991,7 +1992,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint16_t 
           if (hi2c->hdmatx->LinkedListQueue != NULL)
           {
             /* Set DMA data size */
-            hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+            tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+            *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
             /* Set DMA source address */
             hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)pData;
@@ -2120,6 +2122,7 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16_t D
 {
   uint32_t xfermode;
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   if (hi2c->State == HAL_I2C_STATE_READY)
   {
@@ -2172,7 +2175,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16_t D
           if (hi2c->hdmarx->LinkedListQueue != NULL)
           {
             /* Set DMA data size */
-            hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+            tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+            *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
             /* Set DMA source address */
             hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] \
@@ -2297,6 +2301,7 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16_t D
 HAL_StatusTypeDef HAL_I2C_Slave_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint8_t *pData, uint16_t Size)
 {
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   if (hi2c->State == HAL_I2C_STATE_READY)
   {
@@ -2353,7 +2358,8 @@ HAL_StatusTypeDef HAL_I2C_Slave_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint8_t *p
           if (hi2c->hdmatx->LinkedListQueue != NULL)
           {
             /* Set DMA data size */
-            hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+            tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+            *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
             /* Set DMA source address */
             hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)hi2c->pBuffPtr;
@@ -2467,6 +2473,7 @@ HAL_StatusTypeDef HAL_I2C_Slave_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint8_t *p
 HAL_StatusTypeDef HAL_I2C_Slave_Receive_DMA(I2C_HandleTypeDef *hi2c, uint8_t *pData, uint16_t Size)
 {
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   if (hi2c->State == HAL_I2C_STATE_READY)
   {
@@ -2507,7 +2514,8 @@ HAL_StatusTypeDef HAL_I2C_Slave_Receive_DMA(I2C_HandleTypeDef *hi2c, uint8_t *pD
         if (hi2c->hdmarx->LinkedListQueue != NULL)
         {
           /* Set DMA data size */
-          hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+          tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+          *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
           /* Set DMA source address */
           hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] \
@@ -3062,7 +3070,7 @@ HAL_StatusTypeDef HAL_I2C_Mem_Write_DMA(I2C_HandleTypeDef *hi2c, uint16_t DevAdd
                                         uint16_t MemAddSize, uint8_t *pData, uint16_t Size)
 {
   HAL_StatusTypeDef dmaxferstatus;
-
+  uint32_t *tmp_LinkRegCBR1;
   /* Check the parameters */
   assert_param(IS_I2C_MEMADD_SIZE(MemAddSize));
 
@@ -3139,7 +3147,8 @@ HAL_StatusTypeDef HAL_I2C_Mem_Write_DMA(I2C_HandleTypeDef *hi2c, uint16_t DevAdd
         if (hi2c->hdmatx->LinkedListQueue != NULL)
         {
           /* Set DMA data size */
-          hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+          tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+          *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
           /* Set DMA source address */
           hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)pData;
@@ -3242,7 +3251,7 @@ HAL_StatusTypeDef HAL_I2C_Mem_Read_DMA(I2C_HandleTypeDef *hi2c, uint16_t DevAddr
                                        uint16_t MemAddSize, uint8_t *pData, uint16_t Size)
 {
   HAL_StatusTypeDef dmaxferstatus;
-
+  uint32_t *tmp_LinkRegCBR1;
   /* Check the parameters */
   assert_param(IS_I2C_MEMADD_SIZE(MemAddSize));
 
@@ -3319,7 +3328,8 @@ HAL_StatusTypeDef HAL_I2C_Mem_Read_DMA(I2C_HandleTypeDef *hi2c, uint16_t DevAddr
         if (hi2c->hdmarx->LinkedListQueue != NULL)
         {
           /* Set DMA data size */
-          hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+          tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+          *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
           /* Set DMA source address */
           hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] \
@@ -3655,6 +3665,7 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint1
   uint32_t xfermode;
   uint32_t xferrequest = I2C_GENERATE_START_WRITE;
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   /* Check the parameters */
   assert_param(IS_I2C_TRANSFER_OPTIONS_REQUEST(XferOptions));
@@ -3726,7 +3737,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint1
           if (hi2c->hdmatx->LinkedListQueue != NULL)
           {
             /* Set DMA data size */
-            hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+            tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+            *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
             /* Set DMA source address */
             hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)pData;
@@ -3946,7 +3958,7 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16
   uint32_t xfermode;
   uint32_t xferrequest = I2C_GENERATE_START_READ;
   HAL_StatusTypeDef dmaxferstatus;
-
+  uint32_t *tmp_LinkRegCBR1;
   /* Check the parameters */
   assert_param(IS_I2C_TRANSFER_OPTIONS_REQUEST(XferOptions));
 
@@ -4017,7 +4029,8 @@ HAL_StatusTypeDef HAL_I2C_Master_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint16
           if (hi2c->hdmarx->LinkedListQueue != NULL)
           {
             /* Set DMA data size */
-            hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+            tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+            *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
             /* Set DMA source address */
             hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] \
@@ -4249,6 +4262,7 @@ HAL_StatusTypeDef HAL_I2C_Slave_Seq_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint8_
   /* Declaration of tmp to prevent undefined behavior of volatile usage */
   FlagStatus tmp;
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   /* Check the parameters */
   assert_param(IS_I2C_TRANSFER_OPTIONS_REQUEST(XferOptions));
@@ -4353,7 +4367,8 @@ HAL_StatusTypeDef HAL_I2C_Slave_Seq_Transmit_DMA(I2C_HandleTypeDef *hi2c, uint8_
         if (hi2c->hdmatx->LinkedListQueue != NULL)
         {
           /* Set DMA data size */
-          hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+          tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+          *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
           /* Set DMA source address */
           hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)pData;
@@ -4571,6 +4586,7 @@ HAL_StatusTypeDef HAL_I2C_Slave_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint8_t
   /* Declaration of tmp to prevent undefined behavior of volatile usage */
   FlagStatus tmp;
   HAL_StatusTypeDef dmaxferstatus;
+  uint32_t *tmp_LinkRegCBR1;
 
   /* Check the parameters */
   assert_param(IS_I2C_TRANSFER_OPTIONS_REQUEST(XferOptions));
@@ -4675,7 +4691,8 @@ HAL_StatusTypeDef HAL_I2C_Slave_Seq_Receive_DMA(I2C_HandleTypeDef *hi2c, uint8_t
         if (hi2c->hdmarx->LinkedListQueue != NULL)
         {
           /* Set DMA data size */
-          hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+          tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+          *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
           /* Set DMA source address */
           hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] \
@@ -6997,6 +7014,7 @@ static void I2C_Flush_TXDR(I2C_HandleTypeDef *hi2c)
 static void I2C_DMAMasterTransmitCplt(DMA_HandleTypeDef *hdma)
 {
   HAL_StatusTypeDef dmaxferstatus = HAL_OK;
+  uint32_t *tmp_LinkRegCBR1;
   /* Derogation MISRAC2012-Rule-11.5 */
   I2C_HandleTypeDef *hi2c = (I2C_HandleTypeDef *)(((DMA_HandleTypeDef *)hdma)->Parent);
 
@@ -7031,7 +7049,8 @@ static void I2C_DMAMasterTransmitCplt(DMA_HandleTypeDef *hdma)
       if (hi2c->hdmatx->LinkedListQueue != NULL)
       {
         /* Set DMA data size */
-        hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+        tmp_LinkRegCBR1 = &hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+        *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
         /* Set DMA source address */
         hi2c->hdmatx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)hi2c->pBuffPtr;
@@ -7104,6 +7123,7 @@ static void I2C_DMASlaveTransmitCplt(DMA_HandleTypeDef *hdma)
 static void I2C_DMAMasterReceiveCplt(DMA_HandleTypeDef *hdma)
 {
   HAL_StatusTypeDef dmaxferstatus = HAL_OK;
+  uint32_t *tmp_LinkRegCBR1;
   /* Derogation MISRAC2012-Rule-11.5 */
   I2C_HandleTypeDef *hi2c = (I2C_HandleTypeDef *)(((DMA_HandleTypeDef *)hdma)->Parent);
 
@@ -7138,7 +7158,8 @@ static void I2C_DMAMasterReceiveCplt(DMA_HandleTypeDef *hdma)
       if (hi2c->hdmarx->LinkedListQueue != NULL)
       {
         /* Set DMA data size */
-        hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET] = hi2c->XferSize;
+        tmp_LinkRegCBR1 = &hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CBR1_DEFAULT_OFFSET];
+        *tmp_LinkRegCBR1 = (*tmp_LinkRegCBR1 & ~DMA_CBR1_BNDT) | (hi2c->XferSize & DMA_CBR1_BNDT);
 
         /* Set DMA source address */
         hi2c->hdmarx->LinkedListQueue->Head->LinkRegisters[NODE_CSAR_DEFAULT_OFFSET] = (uint32_t)&hi2c->Instance->RXDR;
